@@ -1,0 +1,6 @@
+{
+  "appId": "com.talkhestan.starmissions",
+  "appName": "مأموریت ستاره‌ای",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
