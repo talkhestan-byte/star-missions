@@ -17,19 +17,32 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffd24a}
 .pad.on{opacity:1;transform:scale(1.08);box-shadow:0 0 30px #fff}
 .tapb{width:80%;padding:22px;font-size:26px;background:#e0457b}
 .ball{width:120px;height:120px;border-radius:50%;background:radial-gradient(#9ff,#46f);margin:70px auto;transition:transform 4s ease-in-out}
-.seq{font-size:30px;margin:14px;direction:ltr}.opt{font-size:22px}
+.seq{font-size:44px;margin:14px;direction:ltr;line-height:1.4}.opt{font-size:34px;min-width:30%;padding:16px 10px}
 .g{display:grid;grid-template-columns:repeat(6,1fr);font-size:26px;gap:6px}
 .lk{opacity:.25}.bd{display:flex;gap:10px;align-items:center;text-align:right;padding:6px 0}.bd span:first-child{font-size:30px}
 input{font:inherit;font-size:20px;padding:12px;border-radius:14px;border:0;width:80%;text-align:center}
+button:not(.pad){transition:transform .08s,background .15s}button:not(.pad):active,button.pr:not(.pad){transform:scale(.94);background:#1fbf7a!important}
+#fx{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:150px;pointer-events:none;opacity:0;z-index:9}#fx.s{animation:pop .8s ease-out}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.15)}70%{opacity:1}100%{opacity:0;transform:scale(1)}}
+body.cls .v{zoom:1.7;max-width:900px}body.cls .top{zoom:1.5}.tg{background:#ffffff22;padding:6px 10px;margin:0 2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body><div id="app"></div><script>
+</style></head><body><div id="app"></div><div id="fx"></div><script>
 const $=s=>document.querySelector(s),A=$('#app'),T=()=>new Date().toLocaleDateString('en-CA');
 let S;try{S=JSON.parse(localStorage.getItem('ms')||'')}catch(e){}
 S=S||{n:'',av:'',st:0,parts:[],days:{},moods:{},oops:0,calm:0,tot:0};
 const save=()=>{try{localStorage.setItem('ms',JSON.stringify(S))}catch(e){}};
 const R=n=>Math.floor(Math.random()*n),P=a=>a[R(a.length)],SH=a=>[...a].sort(()=>Math.random()-.5),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const day=()=>S.days[T()]=S.days[T()]||{};
-const V=h=>{A.innerHTML=`<div class=top><span>⭐ ${S.st}</span><b>${S.av} ${S.n}</b><button onclick=home()>🏠</button></div><div class=v>${h}</div>`;scrollTo(0,0)};
+S.cls=S.cls===undefined?innerWidth>=900:S.cls;
+const snd=()=>S.snd!==false,sp=()=>S.cls?1.7:1;let AC,lk=0;
+const bp=(f,d,t='sine',v=.25,at=0)=>{if(!snd())return;try{AC=AC||new(window.AudioContext||webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+at;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}};
+const tick=()=>{bp(1000,.05,'square',.12);try{snd()&&navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
+const fb=ok=>{const f=$('#fx');f.textContent=ok?'✅':'✨';f.className='';void f.offsetWidth;f.className='s';if(ok){bp(660,.12);bp(880,.2,'sine',.25,.12)}else bp(330,.3,'triangle',.2)};
+const ap=()=>{document.body.classList.toggle('cls',!!S.cls);const a=$('#bs'),c=$('#bc');if(a)a.textContent=snd()?'🔊':'🔇';if(c)c.style.background=S.cls?'#ffd24a55':''};
+const tg=k=>{S[k]=k=='snd'?!snd():!S.cls;save();ap();if(k=='snd')tick()};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;const f=b.closest('[data-fast]');if(!f&&Date.now()-lk<500)return;tick();if(!b.classList.contains('pad')){b.classList.add('pr');setTimeout(()=>b.classList.remove('pr'),250)}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('[data-fast]'))return;if(Date.now()-lk<500){e.stopImmediatePropagation();e.preventDefault();return}lk=Date.now()},true);
+const V=h=>{A.innerHTML=`<div class=top><span>⭐ ${S.st}</span><b>${S.av} ${S.n}</b><span><button class=tg id=bs onclick="tg('snd')">${snd()?'🔊':'🔇'}</button><button class=tg id=bc onclick="tg('cls')">📽️</button><button onclick=home()>🏠</button></span></div><div class=v>${h}</div>`;scrollTo(0,0)};
 const PARTS=['🚀','🛰️','🌳','🏠','🌈','⛲','🎡','🏰','🌋','🐳','🦕','🏝️','🗼','🌻','🍄','🪐','🔭','🎪','🏔️','🌉','🛖','🐘','🦋','🍉','⛵','🎈','🐝','🌙','🪁','👑'];
 const WE=['☀️','⛅','☁️','🌧️','⚡'];
 const EM=[['شاد','😄'],['غمگین','😢'],['عصبانی','😠'],['ترسیده','😨'],['خجالتی','😳'],['حسود','😒'],['هیجان‌زده','🤩'],['دلتنگ','🥺'],['ناامید','😞'],['گیج','😵‍💫']];
@@ -55,32 +68,32 @@ ${m==null?`<div class=card>امروز حال سیاره‌ات چطوره؟<div 
 <button class="m ${d.a?'ok':''}" onclick=mA()>🧠 ماموریت ذهنی</button><button class="m ${d.b?'ok':''}" onclick="mB(r=>fin('b',3,r))">💬 ماجرای احساسی</button><button class="m ${d.c?'ok':''}" onclick="mC(r=>fin('c',3,r))">🌍 ماموریت دنیای واقعی</button>
 <div class=row><button onclick=calm()>🌬️ آرامش</button><button onclick=album()>🏅 آلبوم</button><button onclick=free()>🎮 بازی آزاد</button></div>`)}
 function mood(i){S.moods[T()]=i;save();home()}
-function fin(k,s,msg){const d=day();if(!d[k]){d[k]=1;S.st+=s;S.tot++;if(d.a&&d.b&&d.c){const f=PARTS.filter(p=>!S.parts.includes(p));if(f.length)S.parts.push(P(f));msg+='<br>🎁 هر سه ماموریت تموم شد! یه قطعه جدید برای سیاره‌ات!'}}else msg+='<br>(این ماموریت امروز قبلاً ثبت شده بود)';save();V(`<div class=card><div class=big>🎉</div>${msg}<p>${d[k]?'⭐':''}</p><button onclick=home()>ادامه</button></div>`)}
-const fr=r=>{S.st++;save();V(`<div class=card><div class=big>🎉</div>${r}<p>+1 ⭐</p><button onclick=home()>خانه</button></div>`)};
+function fin(k,s,msg){fb(1);const d=day();if(!d[k]){d[k]=1;S.st+=s;S.tot++;if(d.a&&d.b&&d.c){const f=PARTS.filter(p=>!S.parts.includes(p));if(f.length)S.parts.push(P(f));msg+='<br>🎁 هر سه ماموریت تموم شد! یه قطعه جدید برای سیاره‌ات!'}}else msg+='<br>(این ماموریت امروز قبلاً ثبت شده بود)';save();V(`<div class=card><div class=big>🎉</div>${msg}<p>${d[k]?'⭐':''}</p><button onclick=home()>ادامه</button></div>`)}
+const fr=r=>{fb(1);S.st++;save();V(`<div class=card><div class=big>🎉</div>${r}<p>+1 ⭐</p><button onclick=home()>خانه</button></div>`)};
 function free(){V(`<h3>🎮 بازی آزاد</h3><button class=m onclick="g1(fr)">🧠 حافظه ستاره‌ها</button><button class=m onclick="g2(fr)">🛡️ مامور سریع</button><button class=m onclick="g3(fr)">🔮 معمای الگو</button><button class=m onclick="mB(fr)">💬 یه ماجرای احساسی دیگه</button>`)}
 function mA(){[g1,g2,g3][new Date().getDate()%3](r=>fin('a',3,r))}
 function g1(cb){const c=['#ff5d73','#4dd2ff','#ffd24a','#7dffb0'];let L=2,seq,pos,lock=1;
-V(`<h3>🧠 حافظه ستاره‌ها</h3><p id=t></p><div class=pads>${c.map(x=>`<button class=pad style="background:${x}" aria-label="ستاره"></button>`).join('')}</div>`);
-const pd=[...A.querySelectorAll('.pad')],t=$('#t'),fl=async i=>{pd[i].classList.add('on');await wait(450);pd[i].classList.remove('on');await wait(180)};
+V(`<h3>🧠 حافظه ستاره‌ها</h3><p id=t></p><div class=pads>${c.map(x=>`<button class=pad data-fast=1 style="background:${x}" aria-label="ستاره"></button>`).join('')}</div>`);
+const pd=[...A.querySelectorAll('.pad')],t=$('#t'),fl=async i=>{pd[i].classList.add('on');await wait(450*sp());pd[i].classList.remove('on');await wait(180*sp())};
 const round=async()=>{seq=Array.from({length:L},()=>R(4));pos=0;lock=1;t.textContent='نگاه کن...';await wait(600);for(const i of seq)await fl(i);t.textContent='حالا نوبت توئه!';lock=0};
-pd.forEach((p,i)=>p.onclick=async()=>{if(lock)return;fl(i);if(i!=seq[pos]){lock=1;S.oops++;save();t.textContent='✨ جرقه یادگیری! دوباره نگاه کن';await wait(1200);return round()}
-if(++pos==L){lock=1;if(++L>5)return cb('حافظه‌ات عالیه! ۴ مرحله رو تموم کردی.');t.textContent='آفرین! مرحله بعد';await wait(900);round()}});round()}
+pd.forEach((p,i)=>p.onclick=async()=>{if(lock)return;fl(i);if(i!=seq[pos]){lock=1;S.oops++;save();fb(0);t.textContent='✨ جرقه یادگیری! دوباره نگاه کن';await wait(1200);return round()}
+if(++pos==L){lock=1;if(++L>5)return cb('حافظه‌ات عالیه! ۴ مرحله رو تموم کردی.');fb(1);t.textContent='آفرین! مرحله بعد';await wait(900);round()}});round()}
 async function g2(cb){const G=['🐱','🐶','🐰','🦊','🐼','🐸'],B=['👾','👹','🦖','🕷️','🦂'];let rev=0,sc=0,hit=0;
-V(`<h3>🛡️ مامور سریع</h3><p id=t>فقط وقتی <b>حیوون مهربون</b> دیدی بزن!</p><div id=e class=bigE></div><button id=b class=tapb>بزن!</button>`);
-const t=$('#t'),e=$('#e'),b=$('#b');b.onclick=()=>{hit=1};
+V(`<h3>🛡️ مامور سریع</h3><p id=t>فقط وقتی <b>حیوون مهربون</b> دیدی بزن!<br><small>هر بار فقط یک ضربه کافیه.</small></p><div id=e class=bigE></div><button id=b class=tapb data-fast=1>بزن!</button>`);
+const t=$('#t'),e=$('#e'),b=$('#b');b.onclick=()=>{hit=1;b.textContent='✓ ثبت شد'};
 for(let n=0;n<14;n++){if(!A.contains(b))return;if(n==7){rev=1;t.innerHTML='🔄 قانون عوض شد! حالا فقط <b>هیولا</b> رو بزن!';await wait(2200)}
-const bad=R(2);e.textContent=bad?P(B):P(G);hit=0;await wait(1300);if(!!hit==!!(rev?bad:!bad))sc++;else{S.oops++;e.textContent='✨';await wait(400)}e.textContent='';await wait(250)}
+const bad=R(2);e.textContent=bad?P(B):P(G);hit=0;b.textContent='بزن!';await wait(1300*sp());if(!!hit==!!(rev?bad:!bad)){sc++;fb(1)}else{S.oops++;fb(0)}await wait(600);e.textContent='';await wait(250)}
 if(!A.contains(b))return;save();cb(`${sc} از ۱۴ درست! عوض شدن قانون وسط بازی سخته و تو انجامش دادی.`)}
 function g3(cb){const E=['🍎','⭐','🌙','🔷','🐟','🚀','🌸','🎈','🔔','🍄'];let r=0,sc=0;
 const nx=()=>{if(r++==5)return cb(`${sc} از ۵ معما رو حل کردی!`);let q,a,o;
 if(r%2){const u=SH(E).slice(0,2+R(2));q=[...u,...u,u[0]];a=u[1];o=SH(E.filter(x=>x!=a)).slice(0,3)}else{const s=2+R(4),b=R(9);q=[0,1,2,3].map(i=>b+i*s);a=b+4*s;o=[a+s,a-1,a+1]}
 o=SH([a,...o]);V(`<h3>🔮 معمای الگو</h3><p>${r} از ۵</p><div class=seq>${q.join(' ')} ❓</div><div class=row>${o.map(x=>`<button class=opt>${x}</button>`).join('')}</div><p id=t></p>`);
-A.querySelectorAll('.opt').forEach(x=>x.onclick=async()=>{A.querySelectorAll('.opt').forEach(y=>y.disabled=1);if(x.textContent==a){sc++;$('#t').textContent='✅ درسته!'}else{S.oops++;save();$('#t').textContent='✨ جرقه یادگیری! جواب این بود: '+a}await wait(1400);nx()})};nx()}
+A.querySelectorAll('.opt').forEach(x=>x.onclick=async()=>{A.querySelectorAll('.opt').forEach(y=>y.disabled=1);if(x.textContent==a){sc++;fb(1);$('#t').textContent='✅ درسته!'}else{S.oops++;save();fb(0);$('#t').textContent='✨ جرقه یادگیری! جواب این بود: '+a}await wait(1400*sp());nx()})};nx()}
 function mB(cb){const c=P(CH),s=P(SI),f=EM[s[1]],txt=s[0].replace(/{c}/g,c[0]),o=SH([...SH(ST.filter(x=>x[2])).slice(0,2),P(ST.filter(x=>!x[2]))]),fo=SH([f,...SH(EM.filter(x=>x!=f)).slice(0,2)]);
 const act=pre=>{V(`<h3>${c[1]} ${c[0]}</h3><div class=card>${pre}<br>${c[0]} چه کار کنه؟</div>${o.map((x,i)=>`<button class=m data-i=${i}>${x[0]}</button>`).join('')}`);
 A.querySelectorAll('.m').forEach(b=>b.onclick=()=>{const x=o[b.dataset.i],r=x[1].replace(/{c}/g,c[0]);
 if(x[2])return cb(`${c[1]} ${r}<br>🧰 یه ابزار جدید تو جعبه‌ابزار احساساتت!<br>تو هم تا حالا چنین حسی داشتی؟ کدوم راه برای تو بهتره؟`);
-S.oops++;save();V(`<div class=card>${c[1]} ${r}<br>✨ جرقه یادگیری! نتیجه همیشه قابل تغییره.</div><button id=re>یه راه دیگه امتحان کن</button>`);$('#re').onclick=()=>act(pre)})};
+S.oops++;save();fb(0);V(`<div class=card>${c[1]} ${r}<br>✨ جرقه یادگیری! نتیجه همیشه قابل تغییره.</div><button id=re>یه راه دیگه امتحان کن</button>`);$('#re').onclick=()=>act(pre)})};
 V(`<h3>${c[1]} ماجرای ${c[0]}</h3><div class=card>${txt}</div><p>${c[0]} چه حسی داره؟</p><div class=row>${fo.map((x,i)=>`<button class=opt data-i=${i}>${x[1]} ${x[0]}</button>`).join('')}</div>`);
 A.querySelectorAll('.opt').forEach(b=>b.onclick=()=>act(`${fo[b.dataset.i]==f?'آفرین!':'شاید کمی هم اینطور باشه، ولی بیشتر'} حس ${c[0]} ${f[1]} ${f[0]} بود.`))}
 function mC(cb){const d=day();d.mt=d.mt||P(P(CATS));V(`<h3>🌍 ماموریت دنیای واقعی</h3><div class=card>${d.mt}</div><button id=ok class=m>✅ انجام دادم!</button><button id=sw class=m>🔄 یه ماموریت دیگه</button>`);
@@ -89,5 +102,5 @@ async function calm(){V(`<h3>🌬️ گوشه آرامش</h3><div id=ball class=
 for(let i=0;i<5;i++){t.textContent='نفس بگیر... 🌬️';b.style.transform='scale(1.6)';await wait(4000);if(!A.contains(b))return;t.textContent='آروم بیرون بده... 😮‍💨';b.style.transform='scale(1)';await wait(4000);if(!A.contains(b))return}
 S.calm++;S.st++;save();V(`<div class=card><div class=big>🧘</div>آفرین! ۵ نفس عمیق کشیدی.<h4>بازی ۵-۴-۳-۲-۱</h4>۵ چیز ببین، ۴ چیز لمس کن، ۳ صدا بشنو، ۲ بو کن، ۱ طعم حس کن.<p>+1 ⭐</p><button onclick=home()>خانه</button></div>`)}
 function album(){V(`<h3>🏅 آلبوم من</h3><div class=card>⭐ ${S.st} ستاره<br>✨ ${S.oops} جرقه یادگیری<br><small>هر جرقه یعنی مغزت داره قوی‌تر می‌شه.</small></div><h4>قطعه‌های سیاره (${S.parts.length} از ۳۰)</h4><div class=g>${PARTS.map(p=>`<span class="${S.parts.includes(p)?'':'lk'}">${S.parts.includes(p)?p:'🔒'}</span>`).join('')}</div><h4>نشان‌ها</h4>${BD.map(b=>`<div class="bd ${b[2]()?'':'lk'}"><span>${b[0]}</span><span>${b[1]}</span></div>`).join('')}`)}
-home();
+ap();home();
 </script></body></html>
