@@ -1,0 +1,14 @@
+node_modules/
+android/
+ios/
+dist/
+build/
+*.log
+.DS_Store
+.idea/
+.vscode/
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
