@@ -1,35 +1,93 @@
-<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#082747"><title>مأموریت ستاره‌ای</title><style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#082747;font-family:Tahoma,Arial;touch-action:none}canvas{width:100%;height:100%;display:block}#hud{position:fixed;top:env(safe-area-inset-top);left:0;right:0;display:flex;justify-content:space-around;color:white;font-size:13px;font-weight:bold;pointer-events:none}.v{background:#06223bdc;border:1px solid #9deaff66;border-radius:12px;padding:8px;margin:5px}.overlay{position:fixed;inset:0;background:#001329bb;display:grid;place-items:center;padding:18px}.panel{background:linear-gradient(150deg,#174d76,#061b33);border:1px solid #8de6ff88;border-radius:22px;padding:24px;max-width:430px;text-align:center;color:white}.panel h1{color:#a9efff}.panel p{line-height:2;font-size:14px}.btn{background:linear-gradient(#ffe98c,#f2a52d);border:0;border-radius:13px;padding:13px 28px;font-size:16px;font-weight:bold}.hide{display:none!important}#controls{position:fixed;bottom:calc(15px + env(safe-area-inset-bottom));left:0;right:0;padding:0 20px;display:flex;justify-content:space-between;align-items:end}#stick{width:112px;height:112px;border:2px solid #b9edff88;background:#b9edff22;border-radius:50%;position:relative;touch-action:none}#knob{position:absolute;left:31px;top:31px;width:46px;height:46px;border-radius:50%;background:#c5efffcc;border:2px solid white}#fire{width:78px;height:78px;border-radius:50%;background:radial-gradient(#ffba7b,#e7472d);color:white;border:2px solid white;font-weight:bold;touch-action:none}#hint{position:fixed;bottom:5px;left:50%;transform:translateX(-50%);color:#d8f5ff99;font-size:10px;white-space:nowrap}
-</style></head><body><canvas id="game"></canvas><div id="hud"><span class="v">امتیاز: <b id="score">۰</b></span><span class="v">جان: <b id="lives">۳</b></span><span class="v">اکسیژن: <b id="oxy">۱۰۰٪</b></span><span class="v">نجات: <b id="saved">۰</b></span></div><div id="controls"><div id="stick"><div id="knob"></div></div><button id="fire">شلیک</button></div><div id="hint">به سطح آب برس تا اکسیژن شارژ شود</div><div class="overlay" id="menu"><div class="panel"><h1>⭐ مأموریت ستاره‌ای</h1><p>با زیردریایی حرکت کن، غواص‌ها را نجات بده و با شلیک اژدر از خودت دفاع کن. اکسیژن فقط در سطح آب شارژ می‌شود.</p><button class="btn" id="start">شروع مأموریت</button></div></div><div class="overlay hide" id="over"><div class="panel"><h1>پایان مأموریت</h1><p id="result"></p><button class="btn" id="again">شروع دوباره</button></div></div>
-<script>(()=>{const c=document.querySelector('canvas'),x=c.getContext('2d'),$=i=>document.getElementById(i);let w,h,d,sea,p,score,lives,oxy,saved,shots,enemies,hostile,divers,mines,fx,joy={x:0,y:0},keys={},fire=false,cd=0,inv=0,last=0,active=false,timers=[0,0,0,0],lifeGoal=6;
-function size(){d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';x.setTransform(d,0,0,d,0,0);sea=h*.23;if(p){p.x=Math.min(p.x,w-35);p.y=Math.max(sea+25,Math.min(p.y,h-60))}}addEventListener('resize',size);size();
-const rand=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-function ui(){$('score').textContent=score.toLocaleString('fa-IR');$('lives').textContent=lives.toLocaleString('fa-IR');$('oxy').textContent=Math.ceil(oxy).toLocaleString('fa-IR')+'٪';$('saved').textContent=saved.toLocaleString('fa-IR')}
-function reset(){score=0;lives=3;oxy=100;saved=0;lifeGoal=6;p={x:w*.2,y:h*.6,vx:0,vy:0,dir:1};shots=[];enemies=[];hostile=[];divers=[];mines=[];fx=[];timers=[0,0,0,0];inv=0;ui()}
-function start(){reset();active=true;$('menu').classList.add('hide');$('over').classList.add('hide');last=performance.now();requestAnimationFrame(loop)}$('start').onclick=start;$('again').onclick=start;
-function sub(a,b,s=1,col='#e4edf0',dir=1){x.save();x.translate(a,b);x.scale(dir*s,s);x.fillStyle=col;x.beginPath();x.ellipse(0,0,29,12,0,0,7);x.fill();x.fillStyle='#879fac';x.fillRect(-8,-18,16,8);x.fillRect(-22,-5,8,12);x.fillStyle='#17394c';x.beginPath();x.arc(13,-3,5,0,7);x.fill();x.restore()}
-function burst(a,b,col,n=16){for(let i=0;i<n;i++)fx.push({x:a,y:b,vx:rand(-160,160),vy:rand(-160,160),life:rand(.3,.8),c:col,r:rand(2,5)})}
-function hit(){if(inv>0)return;lives--;inv=2;burst(p.x,p.y,'#ff9c55',22);if(lives<=0){active=false;$('result').textContent='امتیاز: '+score.toLocaleString('fa-IR')+' | غواص نجات‌یافته: '+saved.toLocaleString('fa-IR');$('over').classList.remove('hide')}ui()}
-function shoot(){if(cd>0)return;for(let i=0;i<(score>=12000?2:1);i++)shots.push({x:p.x+p.dir*28,y:p.y+(i?8:-8),vx:p.dir*410,life:2});cd=.24}
-function loop(t){if(!active)return;let dt=Math.min((t-last)/1000,.035);last=t;update(dt);draw();requestAnimationFrame(loop)}
-function update(dt){let ax=joy.x+(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),ay=joy.y+(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0),m=Math.hypot(ax,ay)||1;if(m>1){ax/=m;ay/=m}let speed=190*(score>=5000?1.35:1)*(score>=10000?1.5:1);p.vx+=(ax*speed-p.vx)*dt*7;p.vy+=(ay*speed-p.vy)*dt*7;p.x=cl(p.x+p.vx*dt,32,w-35);p.y=cl(p.y+p.vy*dt,sea+20,h-55);if(Math.abs(p.vx)>8)p.dir=Math.sign(p.vx);
-if(p.y<sea+27)oxy=Math.min(100,oxy+30*dt);else oxy-=5.5*dt*(score>=15000?1.2:1);if(oxy<=0){oxy=100;hit()}inv=Math.max(0,inv-dt);cd-=dt;if(fire)shoot();
-timers=timers.map(v=>v+dt);if(timers[0]>1.3){timers[0]=0;enemies.push({x:w+45,y:rand(sea+70,h-100),type:Math.random()<.5?'sub':'ship',hp:1,shot:rand(1,3),vx:-rand(65,115)*(1+score/20000)})}
-if(timers[1]>(score>=8000?.85:1.4)){timers[1]=0;enemies.forEach(e=>{e.shot-=1.4;if(e.shot<=0){hostile.push({x:e.x-20,y:e.y,vx:-220,life:4});e.shot=rand(2,4)}})}
-if(timers[2]>4.5){timers[2]=0;divers.push({x:rand(35,w-35),y:rand(sea+85,h-70),life:30})}
-if(score>=15000&&timers[3]>(score>=18000?1.3:2.5)){timers[3]=0;if(enemies.some(e=>e.type==='ship'))mines.push({x:rand(15,w-15),y:sea+12,vy:rand(45,70),r:7})}
-shots.forEach(s=>{s.x+=s.vx*dt;s.life-=dt});shots=shots.filter(s=>s.life>0&&s.x>-10&&s.x<w+10);
-hostile.forEach(s=>{s.x+=s.vx*dt;s.life-=dt;if(Math.hypot(s.x-p.x,s.y-p.y)<22){s.life=0;hit()}});hostile=hostile.filter(s=>s.life>0);
-enemies.forEach(e=>{e.x+=e.vx*dt;if(Math.hypot(e.x-p.x,e.y-p.y)<40)hit();shots.forEach(s=>{if(s.life>0&&Math.hypot(s.x-e.x,s.y-e.y)<28){s.life=0;e.hp--;score+=100;burst(e.x,e.y,'#ffb45d',12)}})});enemies=enemies.filter(e=>e.x>-80&&e.hp>0);
-divers.forEach(v=>{v.life-=dt;if(Math.hypot(v.x-p.x,v.y-p.y)<31){v.life=0;saved++;score+=250;if(saved>=lifeGoal){lives++;lifeGoal+=6;burst(p.x,p.y,'#ffdb4e',28)}}});divers=divers.filter(v=>v.life>0);
-mines.forEach(a=>{a.y+=a.vy*dt;if(a.y>h-25||Math.hypot(a.x-p.x,a.y-p.y)<23){if(Math.hypot(a.x-p.x,a.y-p.y)<120)hit();burst(a.x,a.y,'#ff4b38',24);a.y=h+100}});mines=mines.filter(a=>a.y<h+20);
-fx.forEach(a=>{a.x+=a.vx*dt;a.y+=a.vy*dt;a.life-=dt});fx=fx.filter(a=>a.life>0);ui()}
-function draw(){x.clearRect(0,0,w,h);let g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#456e9b');g.addColorStop(sea/h,'#a9d8e7');g.addColorStop(sea/h+.01,'#54b8e6');g.addColorStop(1,'#06466f');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='#d6f4ff';x.fillRect(0,sea-2,w,3);for(let i=0;i<7;i++){x.fillStyle='#b9eaff22';x.beginPath();x.arc((i*177+performance.now()*.014)%(w+50),sea+70+i*65,22,0,7);x.fill()}x.fillStyle='#173e4b';x.beginPath();x.moveTo(0,h-18);for(let a=0;a<=w;a+=25)x.lineTo(a,h-25-Math.sin(a*.012)*12);x.lineTo(w,h);x.lineTo(0,h);x.fill();
-enemies.forEach(e=>{if(e.type==='sub')sub(e.x,e.y,.8,'#e0e6e6',-1);else{x.fillStyle='#e9d9b8';x.fillRect(e.x-26,e.y-10,52,20);x.fillStyle='#566b78';x.fillRect(e.x-7,e.y-19,17,9)}});
-sub(p.x,p.y,1,inv&&Math.floor(inv*12)%2?'white':'#e7f2f5',p.dir);
-shots.forEach(s=>{x.fillStyle='#ffed87';x.fillRect(s.x-7,s.y-2,14,4)});hostile.forEach(s=>{x.fillStyle='#ff7658';x.beginPath();x.arc(s.x,s.y,5,0,7);x.fill()});
-divers.forEach(v=>{x.fillStyle='#ffda78';x.beginPath();x.arc(v.x,v.y-8,5,0,7);x.fill();x.strokeStyle='#ffe2a0';x.lineWidth=4;x.beginPath();x.moveTo(v.x,v.y-3);x.lineTo(v.x,v.y+13);x.stroke()});
-mines.forEach(a=>{x.fillStyle='#e84a42aa';x.beginPath();x.arc(a.x,a.y,a.r,0,7);x.fill();x.strokeStyle='#ff9b8f';x.stroke()});
-fx.forEach(a=>{x.globalAlpha=Math.max(0,a.life);x.fillStyle=a.c;x.fillRect(a.x,a.y,a.r,a.r)});x.globalAlpha=1}
-let st=$('stick'),kn=$('knob'),pid=null;function move(e){let r=st.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,m=Math.hypot(dx,dy),k=Math.min(37,m),a=Math.atan2(dy,dx);joy={x:Math.cos(a)*k/37,y:Math.sin(a)*k/37};kn.style.left=31+joy.x*37+'px';kn.style.top=31+joy.y*37+'px'}st.onpointerdown=e=>{pid=e.pointerId;st.setPointerCapture(pid);move(e)};st.onpointermove=e=>{if(pid===e.pointerId)move(e)};function release(){pid=null;joy={x:0,y:0};kn.style.left='31px';kn.style.top='31px'}st.onpointerup=release;st.onpointercancel=release;$('fire').onpointerdown=e=>{e.preventDefault();fire=true;shoot()};['pointerup','pointercancel','pointerleave'].forEach(k=>$('fire').addEventListener(k,()=>fire=false));addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '){fire=true;shoot()}});addEventListener('keyup',e=>{keys[e.key]=false;if(e.key===' ')fire=false});
-})();</script></body></html>
+<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ماموریت ستاره‌ها</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;background:radial-gradient(circle at 50% 0,#3a1f9a,#120c3a 70%) fixed;color:#fff;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);min-height:100vh;text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:18px}
+.v{padding:6px 16px 30px;max-width:480px;margin:auto}
+button{font:inherit;color:#fff;background:#4b3bd1;border:0;border-radius:18px;padding:12px 16px;margin:5px;font-size:17px}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd24a}
+.m{display:block;width:calc(100% - 10px);background:#2d2a8f;text-align:right}.m.ok{background:#1f8f5f}
+.card{background:#ffffff1f;border-radius:20px;padding:16px;margin:10px 0;line-height:1.9}
+.row{display:flex;flex-wrap:wrap;justify-content:center}
+.em{font-size:30px;padding:6px 12px}.big{font-size:60px}.bigE{font-size:110px;height:140px}
+.pl{font-size:120px;filter:drop-shadow(0 0 25px #7a5cff)}.w{font-size:40px}
+.pp{font-size:28px;min-height:36px;letter-spacing:4px;word-break:break-all}
+.pads{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.pad{width:42%;aspect-ratio:1;border-radius:26px;opacity:.5;padding:0;margin:0;transition:.15s}
+.pad.on{opacity:1;transform:scale(1.08);box-shadow:0 0 30px #fff}
+.tapb{width:80%;padding:22px;font-size:26px;background:#e0457b}
+.ball{width:120px;height:120px;border-radius:50%;background:radial-gradient(#9ff,#46f);margin:70px auto;transition:transform 4s ease-in-out}
+.seq{font-size:30px;margin:14px;direction:ltr}.opt{font-size:22px}
+.g{display:grid;grid-template-columns:repeat(6,1fr);font-size:26px;gap:6px}
+.lk{opacity:.25}.bd{display:flex;gap:10px;align-items:center;text-align:right;padding:6px 0}.bd span:first-child{font-size:30px}
+input{font:inherit;font-size:20px;padding:12px;border-radius:14px;border:0;width:80%;text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div id="app"></div><script>
+const $=s=>document.querySelector(s),A=$('#app'),T=()=>new Date().toLocaleDateString('en-CA');
+let S;try{S=JSON.parse(localStorage.getItem('ms')||'')}catch(e){}
+S=S||{n:'',av:'',st:0,parts:[],days:{},moods:{},oops:0,calm:0,tot:0};
+const save=()=>{try{localStorage.setItem('ms',JSON.stringify(S))}catch(e){}};
+const R=n=>Math.floor(Math.random()*n),P=a=>a[R(a.length)],SH=a=>[...a].sort(()=>Math.random()-.5),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const day=()=>S.days[T()]=S.days[T()]||{};
+const V=h=>{A.innerHTML=`<div class=top><span>⭐ ${S.st}</span><b>${S.av} ${S.n}</b><button onclick=home()>🏠</button></div><div class=v>${h}</div>`;scrollTo(0,0)};
+const PARTS=['🚀','🛰️','🌳','🏠','🌈','⛲','🎡','🏰','🌋','🐳','🦕','🏝️','🗼','🌻','🍄','🪐','🔭','🎪','🏔️','🌉','🛖','🐘','🦋','🍉','⛵','🎈','🐝','🌙','🪁','👑'];
+const WE=['☀️','⛅','☁️','🌧️','⚡'];
+const EM=[['شاد','😄'],['غمگین','😢'],['عصبانی','😠'],['ترسیده','😨'],['خجالتی','😳'],['حسود','😒'],['هیجان‌زده','🤩'],['دلتنگ','🥺'],['ناامید','😞'],['گیج','😵‍💫']];
+const CH=[['کیهان','🐙'],['نووا','👽'],['زوگ','🤖'],['اژدی','🐲'],['روباه‌کوچولو','🦊'],['لاکی','🐢'],['جغدی','🦉'],['دلفی','🐬']];
+const SI=[["{c} امروز نقاشی‌اش از همه قشنگ‌تر شد!",0],["دوست {c} با یکی دیگه بازی کرد و {c} تنها موند.",1],["یکی اسباب‌بازی {c} رو بدون اجازه برداشت.",2],["{c} باید جلوی همه شعر بخونه.",3],["{c} تو مسابقه باخت.",8],["دوست {c} یه هدیه خیلی بزرگ گرفت و {c} نگرفت.",5],["فردا {c} می‌ره سفر فضایی!",6],["بهترین دوست {c} به شهر دیگه‌ای رفت.",7],["معلم از {c} سؤال پرسید و {c} جواب رو بلد نبود.",4],["{c} قانون بازی جدید رو نفهمید.",9],["شب شده و {c} صدای عجیبی از اتاق می‌شنوه.",3],["کسی به {c} گفت نقاشی‌ات خوب نیست.",1],["{c} تو مسابقه برنده شد و همه تشویقش کردن.",0],["{c} آب ریخت و همه دیدن.",4],["خواهر یا برادر {c} همش به وسایل اون دست می‌زنه.",2],["{c} نمی‌تونه تکلیفش رو حل کنه.",8],["{c} می‌خواد با گروهی بازی کنه که نمی‌شناسه.",4],["بازی عالی که {c} منتظرش بود لغو شد.",8]];
+const ST=[['نفس عمیق کشید 🌬️','{c} چند نفس عمیق کشید، بدنش شل شد و بعد راحت‌تر فکر کرد.',1],['با کسی حرف زد 💬','{c} گفت چه حسی داره و فهمید تنها نیست.',1],['کمک خواست 🤝','{c} از یه آدم مهربون کمک خواست و راه‌حل پیدا شد.',1],['حرکت کرد 🏃','{c} کمی دوید و پرید و حس سنگینش سبک شد.',1],['نقاشی کشید 🎨','{c} حسش رو نقاشی کرد و اون حس کوچیک‌تر شد.',1],['داد زد و رفت 💥','{c} یه لحظه سبک شد، ولی بقیه ناراحت شدن.',0],['وانمود کرد مهم نیست 🙈','حس {c} تو دلش موند و بزرگ‌تر شد.',0]];
+const AD=['گرد','نرم','قرمز','سنگین','براق','ناصاف','خوشبو','قدیمی','سرد','کوچک‌تر از انگشتت'];
+const CATS=[AD.map(a=>`🔍 ۳ چیز ${a} توی خونه پیدا کن و بگو چرا انتخابشون کردی.`),
+['🏃 ۱۰ پرش ستاره‌ای انجام بده.','🐻 مثل خرس تا آشپزخانه راه برو.','🦩 ۳۰ ثانیه روی یک پا بایست.','🗿 مثل مجسمه فریز شو تا یکی تا ۲۰ بشماره.','🕺 یه رقص ۱۰ ثانیه‌ای اختراع کن و به یه نفر نشون بده.','🐸 مثل قورباغه ۵ بار بپر.'],
+['💛 به یکی از خانواده بگو چه چیزی ازش دوست داری.','🤝 یه کار کوچیک بدون اینکه کسی بخواد انجام بده.','😊 امروز به ۳ نفر لبخند بزن.','🎁 یه کارت تشکر کوچیک برای یه نفر بکش.','👂 ۲ دقیقه بدون حرف زدن به یه نفر گوش بده.'],
+['🚗 با ۳ وسیله خونه یه ماشین خیالی بساز.','📖 برای یه وسیله خونه اسم و داستان بساز.','🍝 یه غذای خنده‌دار با اسم عجیب اختراع کن.','🗺️ نقشه گنج اتاقت رو بکش.','🎲 یه قانون جدید برای یه بازی قدیمی اختراع کن.','🦄 یه حیوون خیالی بکش و بگو چی می‌خوره.'],
+['🍃 بیرون برو و ۳ نوع برگ یا سنگ پیدا کن.','👂 ۱ دقیقه به صداهای بیرون گوش بده و ۳ صدا رو بشمار.','☁️ ابرها رو نگاه کن و شکلشون رو حدس بزن.','🌈 ۵ چیز رنگی ببین و اسمشون رو بگو.'],
+['🙏 ۳ چیزی که امروز بابتشون ممنونی رو بگو.','🌱 یه اشتباه امروزت رو بگو و بگو چی ازش یاد گرفتی.','💪 یه کاری که سخت بود ولی انجامش دادی رو تعریف کن.']];
+const BD=[['🌱','اولین ماموریت',()=>S.tot>=1],['🔥','۱۰ ماموریت',()=>S.tot>=10],['🏆','۳۰ ماموریت',()=>S.tot>=30],['✨','اشتباه‌شکار (۱۰ جرقه یادگیری)',()=>S.oops>=10],['🧘','استاد آرامش',()=>S.calm>=5],['🪐','۱۰ قطعه سیاره',()=>S.parts.length>=10],['⭐','۱۰۰ ستاره',()=>S.st>=100],['👑','سیاره کامل',()=>S.parts.length>=30]];
+let av='';
+function intro(){A.innerHTML=`<div class=v><div class=big>🚀</div><h2>ماموریت ستاره‌ها</h2><p>اسم مامور فضایی چیه؟</p><input id=nm maxlength=14><p>یه شخصیت انتخاب کن:</p><div class=row>${['😎','🤠','🧑‍🚀','👩‍🚀','🦸','🧙','🐱','🦊'].map(x=>`<button class=em>${x}</button>`).join('')}</div><button id=go>شروع کن</button></div>`;
+A.querySelectorAll('.em').forEach(b=>b.onclick=()=>{av=b.textContent;A.querySelectorAll('.em').forEach(x=>x.style.background='');b.style.background='#e0457b'});
+$('#go').onclick=()=>{S.n=$('#nm').value.trim()||'مامور';S.av=av||'😎';save();home()}}
+function home(){if(!S.n)return intro();const d=day(),m=S.moods[T()],n=['a','b','c'].filter(k=>d[k]).length;
+V(`<div class=pl>🪐</div><div class=w>${m!=null?WE[m]:''}</div><div class=pp>${S.parts.join('')||'سیاره‌ات خالیه؛ با ماموریت‌ها پرش کن!'}</div>
+${m==null?`<div class=card>امروز حال سیاره‌ات چطوره؟<div class=row>${['😄','🙂','😐','😟','😠'].map((e,i)=>`<button class=em onclick=mood(${i})>${e}</button>`).join('')}</div></div>`:''}
+<h3>ماموریت‌های امروز (${n} از ۳)</h3>
+<button class="m ${d.a?'ok':''}" onclick=mA()>🧠 ماموریت ذهنی</button><button class="m ${d.b?'ok':''}" onclick="mB(r=>fin('b',3,r))">💬 ماجرای احساسی</button><button class="m ${d.c?'ok':''}" onclick="mC(r=>fin('c',3,r))">🌍 ماموریت دنیای واقعی</button>
+<div class=row><button onclick=calm()>🌬️ آرامش</button><button onclick=album()>🏅 آلبوم</button><button onclick=free()>🎮 بازی آزاد</button></div>`)}
+function mood(i){S.moods[T()]=i;save();home()}
+function fin(k,s,msg){const d=day();if(!d[k]){d[k]=1;S.st+=s;S.tot++;if(d.a&&d.b&&d.c){const f=PARTS.filter(p=>!S.parts.includes(p));if(f.length)S.parts.push(P(f));msg+='<br>🎁 هر سه ماموریت تموم شد! یه قطعه جدید برای سیاره‌ات!'}}else msg+='<br>(این ماموریت امروز قبلاً ثبت شده بود)';save();V(`<div class=card><div class=big>🎉</div>${msg}<p>${d[k]?'⭐':''}</p><button onclick=home()>ادامه</button></div>`)}
+const fr=r=>{S.st++;save();V(`<div class=card><div class=big>🎉</div>${r}<p>+1 ⭐</p><button onclick=home()>خانه</button></div>`)};
+function free(){V(`<h3>🎮 بازی آزاد</h3><button class=m onclick="g1(fr)">🧠 حافظه ستاره‌ها</button><button class=m onclick="g2(fr)">🛡️ مامور سریع</button><button class=m onclick="g3(fr)">🔮 معمای الگو</button><button class=m onclick="mB(fr)">💬 یه ماجرای احساسی دیگه</button>`)}
+function mA(){[g1,g2,g3][new Date().getDate()%3](r=>fin('a',3,r))}
+function g1(cb){const c=['#ff5d73','#4dd2ff','#ffd24a','#7dffb0'];let L=2,seq,pos,lock=1;
+V(`<h3>🧠 حافظه ستاره‌ها</h3><p id=t></p><div class=pads>${c.map(x=>`<button class=pad style="background:${x}" aria-label="ستاره"></button>`).join('')}</div>`);
+const pd=[...A.querySelectorAll('.pad')],t=$('#t'),fl=async i=>{pd[i].classList.add('on');await wait(450);pd[i].classList.remove('on');await wait(180)};
+const round=async()=>{seq=Array.from({length:L},()=>R(4));pos=0;lock=1;t.textContent='نگاه کن...';await wait(600);for(const i of seq)await fl(i);t.textContent='حالا نوبت توئه!';lock=0};
+pd.forEach((p,i)=>p.onclick=async()=>{if(lock)return;fl(i);if(i!=seq[pos]){lock=1;S.oops++;save();t.textContent='✨ جرقه یادگیری! دوباره نگاه کن';await wait(1200);return round()}
+if(++pos==L){lock=1;if(++L>5)return cb('حافظه‌ات عالیه! ۴ مرحله رو تموم کردی.');t.textContent='آفرین! مرحله بعد';await wait(900);round()}});round()}
+async function g2(cb){const G=['🐱','🐶','🐰','🦊','🐼','🐸'],B=['👾','👹','🦖','🕷️','🦂'];let rev=0,sc=0,hit=0;
+V(`<h3>🛡️ مامور سریع</h3><p id=t>فقط وقتی <b>حیوون مهربون</b> دیدی بزن!</p><div id=e class=bigE></div><button id=b class=tapb>بزن!</button>`);
+const t=$('#t'),e=$('#e'),b=$('#b');b.onclick=()=>{hit=1};
+for(let n=0;n<14;n++){if(!A.contains(b))return;if(n==7){rev=1;t.innerHTML='🔄 قانون عوض شد! حالا فقط <b>هیولا</b> رو بزن!';await wait(2200)}
+const bad=R(2);e.textContent=bad?P(B):P(G);hit=0;await wait(1300);if(!!hit==!!(rev?bad:!bad))sc++;else{S.oops++;e.textContent='✨';await wait(400)}e.textContent='';await wait(250)}
+if(!A.contains(b))return;save();cb(`${sc} از ۱۴ درست! عوض شدن قانون وسط بازی سخته و تو انجامش دادی.`)}
+function g3(cb){const E=['🍎','⭐','🌙','🔷','🐟','🚀','🌸','🎈','🔔','🍄'];let r=0,sc=0;
+const nx=()=>{if(r++==5)return cb(`${sc} از ۵ معما رو حل کردی!`);let q,a,o;
+if(r%2){const u=SH(E).slice(0,2+R(2));q=[...u,...u,u[0]];a=u[1];o=SH(E.filter(x=>x!=a)).slice(0,3)}else{const s=2+R(4),b=R(9);q=[0,1,2,3].map(i=>b+i*s);a=b+4*s;o=[a+s,a-1,a+1]}
+o=SH([a,...o]);V(`<h3>🔮 معمای الگو</h3><p>${r} از ۵</p><div class=seq>${q.join(' ')} ❓</div><div class=row>${o.map(x=>`<button class=opt>${x}</button>`).join('')}</div><p id=t></p>`);
+A.querySelectorAll('.opt').forEach(x=>x.onclick=async()=>{A.querySelectorAll('.opt').forEach(y=>y.disabled=1);if(x.textContent==a){sc++;$('#t').textContent='✅ درسته!'}else{S.oops++;save();$('#t').textContent='✨ جرقه یادگیری! جواب این بود: '+a}await wait(1400);nx()})};nx()}
+function mB(cb){const c=P(CH),s=P(SI),f=EM[s[1]],txt=s[0].replace(/{c}/g,c[0]),o=SH([...SH(ST.filter(x=>x[2])).slice(0,2),P(ST.filter(x=>!x[2]))]),fo=SH([f,...SH(EM.filter(x=>x!=f)).slice(0,2)]);
+const act=pre=>{V(`<h3>${c[1]} ${c[0]}</h3><div class=card>${pre}<br>${c[0]} چه کار کنه؟</div>${o.map((x,i)=>`<button class=m data-i=${i}>${x[0]}</button>`).join('')}`);
+A.querySelectorAll('.m').forEach(b=>b.onclick=()=>{const x=o[b.dataset.i],r=x[1].replace(/{c}/g,c[0]);
+if(x[2])return cb(`${c[1]} ${r}<br>🧰 یه ابزار جدید تو جعبه‌ابزار احساساتت!<br>تو هم تا حالا چنین حسی داشتی؟ کدوم راه برای تو بهتره؟`);
+S.oops++;save();V(`<div class=card>${c[1]} ${r}<br>✨ جرقه یادگیری! نتیجه همیشه قابل تغییره.</div><button id=re>یه راه دیگه امتحان کن</button>`);$('#re').onclick=()=>act(pre)})};
+V(`<h3>${c[1]} ماجرای ${c[0]}</h3><div class=card>${txt}</div><p>${c[0]} چه حسی داره؟</p><div class=row>${fo.map((x,i)=>`<button class=opt data-i=${i}>${x[1]} ${x[0]}</button>`).join('')}</div>`);
+A.querySelectorAll('.opt').forEach(b=>b.onclick=()=>act(`${fo[b.dataset.i]==f?'آفرین!':'شاید کمی هم اینطور باشه، ولی بیشتر'} حس ${c[0]} ${f[1]} ${f[0]} بود.`))}
+function mC(cb){const d=day();d.mt=d.mt||P(P(CATS));V(`<h3>🌍 ماموریت دنیای واقعی</h3><div class=card>${d.mt}</div><button id=ok class=m>✅ انجام دادم!</button><button id=sw class=m>🔄 یه ماموریت دیگه</button>`);
+$('#ok').onclick=()=>cb('ماموریت دنیای واقعی رو انجام دادی! 🌟');$('#sw').onclick=()=>{d.mt=P(P(CATS));save();mC(cb)}}
+async function calm(){V(`<h3>🌬️ گوشه آرامش</h3><div id=ball class=ball></div><p id=t>آماده‌ای؟</p>`);const t=$('#t'),b=$('#ball');
+for(let i=0;i<5;i++){t.textContent='نفس بگیر... 🌬️';b.style.transform='scale(1.6)';await wait(4000);if(!A.contains(b))return;t.textContent='آروم بیرون بده... 😮‍💨';b.style.transform='scale(1)';await wait(4000);if(!A.contains(b))return}
+S.calm++;S.st++;save();V(`<div class=card><div class=big>🧘</div>آفرین! ۵ نفس عمیق کشیدی.<h4>بازی ۵-۴-۳-۲-۱</h4>۵ چیز ببین، ۴ چیز لمس کن، ۳ صدا بشنو، ۲ بو کن، ۱ طعم حس کن.<p>+1 ⭐</p><button onclick=home()>خانه</button></div>`)}
+function album(){V(`<h3>🏅 آلبوم من</h3><div class=card>⭐ ${S.st} ستاره<br>✨ ${S.oops} جرقه یادگیری<br><small>هر جرقه یعنی مغزت داره قوی‌تر می‌شه.</small></div><h4>قطعه‌های سیاره (${S.parts.length} از ۳۰)</h4><div class=g>${PARTS.map(p=>`<span class="${S.parts.includes(p)?'':'lk'}">${S.parts.includes(p)?p:'🔒'}</span>`).join('')}</div><h4>نشان‌ها</h4>${BD.map(b=>`<div class="bd ${b[2]()?'':'lk'}"><span>${b[0]}</span><span>${b[1]}</span></div>`).join('')}`)}
+home();
+</script></body></html>
