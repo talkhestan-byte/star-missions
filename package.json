@@ -2,6 +2,9 @@
   "name": "star-missions",
   "version": "1.0.0",
   "private": true,
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5"
+  },
   "dependencies": {
     "@capacitor/android": "^6.0.0",
     "@capacitor/cli": "^6.0.0",
