@@ -1,0 +1,16 @@
+{
+  "name": "star-missions",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Persian RTL mobile submarine arcade game",
+  "scripts": {
+    "build": "node -e \"const fs=require('fs');if(!fs.existsSync('www/index.html'))process.exit(1);console.log('Web app ready')\""
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.1",
+    "@capacitor/core": "^6.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.1"
+  }
+}
