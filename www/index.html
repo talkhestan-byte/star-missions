@@ -80,7 +80,7 @@ function mood(i){S.moods[T()]=i;save();home()}
 function fin(k,s,msg){fb(1);const d=day();d[k]=1;S.st+=s;S.tot++;if(k=='c')delete d.mt;let all=0;if(d.a&&d.b&&d.c){all=1;const f=PARTS.filter(p=>!S.parts.includes(p));if(f.length)S.parts.push(P(f));msg+=(f.length?'<br>🎁 هر سه ماموریت تموم شد! یه قطعه جدید گرفتی!':'<br>🎉 هر سه ماموریت تموم شد! همه قطعه‌ها رو داری!')+'<br>🔄 یه دور جدید از ماموریت‌ها شروع شد!<br><button onclick=album()>🏅 برو آلبوم و بذارش روی ستاره‌ات</button>';d.a=d.b=d.c=0;d.r=(d.r||0)+1}save();V(`<div class=card><div class=big>🎉</div>${msg}<p>+${s} ⭐</p><button onclick=home()>ادامه</button>${RG?'<button onclick=RG()>🔄 نفر بعدی</button>':''}</div>`)}
 const fr=r=>{fb(1);S.st++;save();V(`<div class=card><div class=big>🎉</div>${r}<p>+1 ⭐</p><button onclick=home()>خانه</button>${RG?'<button onclick=RG()>🔄 نفر بعدی</button>':''}</div>`)};
 function free(){V(`<h3>🎮 بازی آزاد</h3><button class=m onclick="g1(fr)">🧠 حافظه ستاره‌ها</button><button class=m onclick="g2(fr)">🛡️ مامور سریع</button><button class=m onclick="g3(fr)">🔮 معمای الگو</button><button class=m onclick="mB(fr)">💬 یه ماجرای احساسی دیگه</button>`)}
-function nr(){const d=day();d.a=d.b=d.c=0;delete d.mt;d.r=(d.r||0)+1;save();home()}
+function nr(){const d=day();d.a=d.b=d.c=0;delete d.mt;d.r=(d.r||0)+1;S.st=0;save();home()}
 function mA(){[g1,g2,g3][(new Date().getDate()+(day().r||0))%3](r=>fin('a',3,r))}
 function g1(cb){RG=()=>g1(cb);const c=['#ff5d73','#4dd2ff','#ffd24a','#7dffb0'];let L=2,seq,pos,lock=1;
 V(`<h3>🧠 حافظه ستاره‌ها</h3>${rb()}<p id=t></p><div class=pads>${c.map(x=>`<button class=pad data-fast=1 style="background:${x}" aria-label="ستاره"></button>`).join('')}</div>`);
