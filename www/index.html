@@ -40,8 +40,22 @@ body.cls .v{zoom:1.7;max-width:900px}body.cls .top{zoom:1.5}.tg{background:#ffff
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div id="app"></div><div id="fx"></div><script>
 const $=s=>document.querySelector(s),A=$('#app'),T=()=>new Date().toLocaleDateString('en-CA');
-let S;try{S=JSON.parse(localStorage.getItem('ms')||'')}catch(e){}
-S=S||{st:0,parts:[],days:{},moods:{},oops:0,calm:0,tot:0};S.pl=S.pl||[];
+// هر بار اجرای تازه برنامه، اطلاعات دور قبلی پاک می‌شود.
+try{localStorage.removeItem('ms')}catch(e){}
+let S={st:0,parts:[],days:{},moods:{},oops:0,calm:0,tot:0,pl:[]};
+
+// دکمه بازگشت اندروید: پیش از بستن برنامه تأیید می‌گیرد.
+const askExit=()=>{
+  if(confirm('از بازی خارج می‌شوی؟')) {
+    const appPlugin=window.Capacitor?.Plugins?.App;
+    if(appPlugin?.exitApp) appPlugin.exitApp();
+  }
+};
+try{
+  const appPlugin=window.Capacitor?.Plugins?.App;
+  if(appPlugin?.addListener) appPlugin.addListener('backButton',askExit);
+}catch(e){}
+
 const save=()=>{try{localStorage.setItem('ms',JSON.stringify(S))}catch(e){}};
 const R=n=>Math.floor(Math.random()*n),P=a=>a[R(a.length)],SH=a=>[...a].sort(()=>Math.random()-.5),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const day=()=>S.days[T()]=S.days[T()]||{};
