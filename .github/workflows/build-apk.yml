@@ -45,14 +45,13 @@ jobs:
           test -s android/app/release-key.jks || (echo "Decoded keystore is empty" && exit 1)
           python3 - <<'PY'
           from pathlib import Path
-          import re
-
           path = Path("android/app/build.gradle")
           source = path.read_text()
           if "signingConfigs {" not in source:
-              source = re.sub(
-                  r"(android\\s*\\{)",
-                  r'''\\1
+              marker = "android {"
+              if marker not in source:
+                  raise SystemExit("Could not find Android configuration block")
+              signing = """android {
               signingConfigs {
                   release {
                       storeFile file(System.getenv("KEYSTORE_PATH"))
@@ -61,20 +60,15 @@ jobs:
                       keyPassword System.getenv("KEY_PASSWORD")
                   }
               }
-          ''',
-                  source,
-                  count=1
-              )
-          if not re.search(r"buildTypes\\s*\\{\\s*release\\s*\\{", source):
+          """
+              source = source.replace(marker, signing, 1)
+          build_types = source.find("buildTypes {")
+          release = source.find("release {", build_types)
+          if build_types < 0 or release < 0:
               raise SystemExit("Could not find Android release buildType")
-          source, count = re.subn(
-              r"(buildTypes\\s*\\{\\s*release\\s*\\{)",
-              r"\\1\\n            signingConfig signingConfigs.release",
-              source,
-              count=1
-          )
-          if count != 1:
-              raise SystemExit("Could not attach release signing configuration")
+          insertion = release + len("release {")
+          if "signingConfig signingConfigs.release" not in source:
+              source = source[:insertion] + "\\n            signingConfig signingConfigs.release" + source[insertion:]
           path.write_text(source)
           PY
 
